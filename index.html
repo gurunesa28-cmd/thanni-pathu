@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — the bottle that's been everywhere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-0:#081319;
+    --navy-1:#0B1D26;
+    --navy-2:#13303D;
+    --navy-3:#1C4351;
+    --paper:#EDE6D6;
+    --paper-dim:#B9B2A0;
+    --teal:#4FBDB5;
+    --teal-dim:#2E6E6A;
+    --copper:#BE8A52;
+    --copper-dim:#8A6539;
+    --slate:#6B8A94;
+    --line:rgba(237,230,214,0.12);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--navy-1);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--teal); color:var(--navy-0);}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  h1,h2,h3{font-family:'Fraunces',serif; font-weight:500; letter-spacing:-0.01em;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--teal);
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit;}
+
+  /* NAV */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,29,38,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    height:72px;
+  }
+  .logo{font-family:'Fraunces',serif; font-size:20px; font-weight:600; letter-spacing:0.02em;}
+  .logo span{color:var(--teal);}
+  .nav-right{display:flex; align-items:center; gap:28px;}
+  .nav-links{display:flex; gap:28px; font-size:14px; color:var(--paper-dim);}
+  .nav-links a{text-decoration:none; transition:color 0.2s;}
+  .nav-links a:hover{color:var(--paper);}
+  .coord{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px; color:var(--slate);
+    display:none;
+  }
+  @media(min-width:860px){.coord{display:block;}}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:11px 22px;
+    border-radius:2px;
+    font-size:14px; font-weight:500;
+    text-decoration:none;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:all 0.25s;
+  }
+  .btn-primary{background:var(--teal); color:var(--navy-0);}
+  .btn-primary:hover{background:#68CCC4;}
+  .btn-ghost{border-color:var(--line); color:var(--paper);}
+  .btn-ghost:hover{border-color:var(--paper-dim);}
+
+  /* HERO */
+  .hero{
+    position:relative;
+    padding:96px 0 60px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:40px;
+    align-items:center;
+  }
+  @media(min-width:920px){
+    .hero{grid-template-columns:1.05fr 0.95fr; padding:120px 0 80px;}
+  }
+  .hero-copy h1{
+    font-size:44px;
+    line-height:1.08;
+    margin:18px 0 22px;
+  }
+  @media(min-width:600px){.hero-copy h1{font-size:58px;}}
+  .hero-copy h1 em{font-style:italic; color:var(--teal);}
+  .hero-copy p{
+    font-size:17px; line-height:1.65; color:var(--paper-dim);
+    max-width:440px; margin-bottom:34px;
+  }
+  .hero-actions{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:36px;}
+  .hero-meta{
+    display:flex; gap:28px; font-family:'JetBrains Mono',monospace;
+    font-size:12px; color:var(--slate); flex-wrap:wrap;
+  }
+  .hero-meta b{color:var(--teal); font-weight:500;}
+
+  .globe-stage{
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    min-height:360px;
+  }
+  canvas#globe{width:100%; max-width:460px; height:auto; display:block;}
+  .globe-caption{
+    position:absolute; bottom:6px; left:50%; transform:translateX(-50%);
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--slate);
+    text-align:center; white-space:nowrap;
+  }
+  .fade-up{opacity:0; transform:translateY(18px); transition:opacity 0.8s ease, transform 0.8s ease;}
+  .fade-up.in{opacity:1; transform:translateY(0);}
+
+  /* SPEC TICKER */
+  .ticker-band{
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    background:var(--navy-0);
+    overflow:hidden;
+    padding:16px 0;
+  }
+  .ticker-track{
+    display:flex; gap:56px; white-space:nowrap;
+    animation:scroll-left 32s linear infinite;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px; color:var(--slate);
+  }
+  .ticker-track span b{color:var(--copper);}
+  @keyframes scroll-left{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+
+  /* SECTION generic */
+  section{padding:100px 0;}
+  .section-head{max-width:560px; margin-bottom:56px;}
+  .section-head h2{font-size:34px; line-height:1.15; margin:14px 0 16px;}
+  .section-head p{color:var(--paper-dim); font-size:16px; line-height:1.6;}
+
+  /* TEMPERATURE SECTION */
+  .temp-grid{
+    display:grid; grid-template-columns:1fr; gap:32px; align-items:center;
+  }
+  @media(min-width:900px){.temp-grid{grid-template-columns:1fr 1.1fr 1fr;}}
+  .temp-col{
+    background:var(--navy-2);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:28px;
+  }
+  .temp-col .eyebrow{margin-bottom:6px;}
+  .temp-col h3{font-size:22px; margin-bottom:10px;}
+  .temp-col p{color:var(--paper-dim); font-size:14.5px; line-height:1.6;}
+  .temp-reading{
+    margin-top:20px; padding-top:18px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+  }
+  .temp-reading b{font-size:20px; display:block; margin-top:2px;}
+  .temp-col.cold .temp-reading b{color:#7EC9E8;}
+  .temp-col.hot .temp-reading b{color:#E88A4F;}
+
+  .bottle-illustration{display:flex; justify-content:center; align-items:center;}
+  .bottle-illustration svg{width:100%; max-width:180px; height:auto;}
+
+  /* MATERIALS */
+  .materials-grid{
+    display:grid; grid-template-columns:1fr; gap:0;
+    border-top:1px solid var(--line);
+  }
+  @media(min-width:760px){.materials-grid{grid-template-columns:0.9fr 1.1fr;}}
+  .materials-list{border-right:none;}
+  @media(min-width:760px){.materials-list{border-right:1px solid var(--line);}}
+  .material-row{
+    display:flex; gap:20px; padding:26px 28px 26px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .material-row .num{
+    font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--copper);
+    padding-top:3px; min-width:28px;
+  }
+  .material-row h3{font-size:18px; margin-bottom:6px;}
+  .material-row p{font-size:14px; color:var(--paper-dim); line-height:1.55; max-width:400px;}
+  .cross-section{
+    display:flex; align-items:center; justify-content:center; padding:40px 28px;
+  }
+  .cross-section svg{width:100%; max-width:280px; height:auto;}
+
+  /* JOURNEY / GLOBE CALLBACK */
+  .journey-section{
+    background:var(--navy-0);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .journey-grid{
+    display:grid; grid-template-columns:1fr; gap:40px; align-items:center;
+  }
+  @media(min-width:900px){.journey-grid{grid-template-columns:1fr 1fr;}}
+  .journey-copy h2{font-size:30px; margin:14px 0 18px;}
+  .journey-copy p{color:var(--paper-dim); font-size:15.5px; line-height:1.65; margin-bottom:22px;}
+  .pin-list{display:flex; flex-direction:column; gap:12px;}
+  .pin-item{
+    display:flex; align-items:baseline; gap:12px;
+    font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--slate);
+  }
+  .pin-item b{color:var(--paper); font-family:'Inter',sans-serif; font-weight:500; font-size:14px;}
+  .pin-dot{width:6px; height:6px; border-radius:50%; background:var(--teal); flex-shrink:0;}
+
+  /* COLORWAYS / FINAL CTA */
+  .final-cta{
+    text-align:center;
+    padding:110px 0 120px;
+    position:relative;
+  }
+  .final-cta h2{font-size:38px; max-width:560px; margin:16px auto 20px;}
+  @media(min-width:600px){.final-cta h2{font-size:46px;}}
+  .final-cta p{color:var(--paper-dim); max-width:420px; margin:0 auto 36px; font-size:16px;}
+  .colorways{display:flex; gap:14px; justify-content:center; margin-bottom:40px;}
+  .swatch{width:34px; height:34px; border-radius:50%; border:2px solid var(--line); cursor:pointer; transition:border-color 0.2s;}
+  .swatch:hover, .swatch.active{border-color:var(--paper);}
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:48px 0;
+    display:flex; flex-wrap:wrap; gap:20px;
+    justify-content:space-between; align-items:center;
+    font-size:13px; color:var(--slate);
+  }
+  footer .logo{font-size:16px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .ticker-track{animation:none;}
+    .fade-up{transition:none; opacity:1; transform:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <div class="logo">MERIDIAN<span>.</span></div>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="#temperature">Performance</a>
+        <a href="#materials">Build</a>
+        <a href="#journey">Field tested</a>
+      </div>
+      <span class="coord mono" id="live-coord">19.0760° N, 72.8777° E</span>
+      <a href="#buy" class="btn btn-primary">Shop now</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap" style="display:contents;">
+    <div class="hero-copy fade-up">
+      <span class="eyebrow">Field bottle No. 04 — 32oz</span>
+      <h1>Built for<br>every <em>latitude</em>.</h1>
+      <p>One bottle, tested from the Atacama to the Arctic Circle. Double-walled copper vacuum insulation holds a temperature for a full day, wherever the compass happens to point.</p>
+      <div class="hero-actions">
+        <a href="#buy" class="btn btn-primary">Shop Meridian — $58</a>
+        <a href="#temperature" class="btn btn-ghost">See the data</a>
+      </div>
+      <div class="hero-meta">
+        <span><b>24h</b> cold retention</span>
+        <span><b>12h</b> heat retention</span>
+        <span><b>18/8</b> surgical steel</span>
+      </div>
+    </div>
+    <div class="globe-stage fade-up">
+      <canvas id="globe" width="460" height="460"></canvas>
+      <div class="globe-caption">Test sites logged across 4 continents, 2019–2026</div>
+    </div>
+  </div>
+</header>
+
+<div class="ticker-band">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<section id="temperature">
+  <div class="wrap">
+    <div class="section-head fade-up">
+      <span class="eyebrow">Performance log</span>
+      <h2>Same bottle. Opposite ends of the thermometer.</h2>
+      <p>Vacuum insulation doesn't know the difference between a desert and a glacier — it just resists whatever's outside. Here's what that means in practice.</p>
+    </div>
+    <div class="temp-grid">
+      <div class="temp-col cold fade-up">
+        <span class="eyebrow" style="color:#7EC9E8;">Site 01 — Svalbard</span>
+        <h3>Arctic hold</h3>
+        <p>Filled with ice water at basecamp, checked again after a full day on the trail in -14°C air.</p>
+        <div class="temp-reading">
+          <div>Start<b>2°C</b></div>
+          <div>+24h<b>6°C</b></div>
+        </div>
+      </div>
+      <div class="bottle-illustration fade-up">
+        <svg viewBox="0 0 120 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="46" y="6" width="28" height="16" rx="3" fill="#BE8A52"/>
+          <rect x="50" y="22" width="20" height="10" fill="#8A6539"/>
+          <path d="M34 40 C34 34 40 32 60 32 C80 32 86 34 86 40 L90 230 C90 244 78 254 60 254 C42 254 30 244 30 230 L34 40 Z" fill="#13303D" stroke="#4FBDB5" stroke-width="1.5"/>
+          <path d="M40 60 L80 60" stroke="#1C4351" stroke-width="1"/>
+          <path d="M38 200 L82 200" stroke="#1C4351" stroke-width="1"/>
+          <text x="60" y="140" text-anchor="middle" fill="#4FBDB5" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1">MERIDIAN</text>
+          <text x="60" y="155" text-anchor="middle" fill="#6B8A94" font-family="JetBrains Mono, monospace" font-size="7">32 OZ / 946 ML</text>
+        </svg>
+      </div>
+      <div class="temp-col hot fade-up">
+        <span class="eyebrow" style="color:#E88A4F;">Site 02 — Atacama</span>
+        <h3>Desert hold</h3>
+        <p>Coffee poured at 4am basecamp, checked again after a full day crossing salt flats at 38°C.</p>
+        <div class="temp-reading">
+          <div>Start<b>91°C</b></div>
+          <div>+12h<b>63°C</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="materials" style="padding-top:0;">
+  <div class="wrap">
+    <div class="section-head fade-up">
+      <span class="eyebrow">Cross-section</span>
+      <h2>What's actually doing the work</h2>
+      <p>No plastic linings, no seams to fail. Three layers, each earning its place.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="materials-grid fade-up">
+      <div class="materials-list">
+        <div class="material-row">
+          <span class="num">01</span>
+          <div><h3>18/8 surgical steel shell</h3><p>Cold-formed from a single sheet — no welded seam to corrode or fail under pressure.</p></div>
+        </div>
+        <div class="material-row">
+          <span class="num">02</span>
+          <div><h3>Copper vacuum layer</h3><p>A sealed vacuum gap lined in copper, the same principle used in cryogenic storage, scaled down to a bottle.</p></div>
+        </div>
+        <div class="material-row">
+          <span class="num">03</span>
+          <div><h3>Ceramic-reinforced base</h3><p>Survives a drop onto rock without denting the inner wall or breaking the vacuum seal.</p></div>
+        </div>
+      </div>
+      <div class="cross-section">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="94" fill="none" stroke="#1C4351" stroke-width="1"/>
+          <circle cx="100" cy="100" r="72" fill="none" stroke="#4FBDB5" stroke-width="10" stroke-dasharray="2 6"/>
+          <circle cx="100" cy="100" r="52" fill="none" stroke="#BE8A52" stroke-width="14"/>
+          <circle cx="100" cy="100" r="30" fill="#0B1D26" stroke="#EDE6D6" stroke-width="1"/>
+          <text x="100" y="104" text-anchor="middle" fill="#EDE6D6" font-family="JetBrains Mono, monospace" font-size="9">core</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="journey-section" id="journey">
+  <div class="wrap">
+    <div class="journey-grid">
+      <div class="journey-copy fade-up">
+        <span class="eyebrow">Field log</span>
+        <h2>Wherever the compass points, it's already been there</h2>
+        <p>Every Meridian design goes through the same four proving grounds before it ships — heat, cold, altitude, and impact, logged and reviewed at each site.</p>
+        <div class="pin-list">
+          <div class="pin-item"><span class="pin-dot"></span><b>Svalbard, Norway</b> — sustained sub-zero hold</div>
+          <div class="pin-item"><span class="pin-dot"></span><b>Atacama, Chile</b> — extreme heat and UV</div>
+          <div class="pin-item"><span class="pin-dot"></span><b>Everest base camp, Nepal</b> — altitude seal integrity</div>
+          <div class="pin-item"><span class="pin-dot"></span><b>Amazon basin, Brazil</b> — humidity and corrosion</div>
+        </div>
+      </div>
+      <div class="globe-stage fade-up">
+        <canvas id="globe2" width="360" height="360"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta" id="buy">
+  <div class="wrap fade-up">
+    <span class="eyebrow">32oz — 4 colorways</span>
+    <h2>Fill it once. Take it everywhere.</h2>
+    <p>Free engraving on every order. Ships in a padded expedition case, no plastic.</p>
+    <div class="colorways">
+      <div class="swatch active" style="background:#1C4351;"></div>
+      <div class="swatch" style="background:#BE8A52;"></div>
+      <div class="swatch" style="background:#4FBDB5;"></div>
+      <div class="swatch" style="background:#3C3A36;"></div>
+    </div>
+    <a href="#" class="btn btn-primary" style="padding:14px 32px; font-size:15px;">Shop Meridian — $58</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex; flex-wrap:wrap; gap:20px; justify-content:space-between; align-items:center; width:100%;">
+    <div class="logo">MERIDIAN<span>.</span></div>
+    <span>Designed in the field. Built to outlast the trip.</span>
+    <span class="mono">© 2026</span>
+  </div>
+</footer>
+
+<script>
+function initGlobe(canvasId, options){
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  const radius = size * 0.36;
+  const cx = size/2, cy = size/2;
+  let angle = 0;
+
+  const latLines = 9;
+  const lonLines = 14;
+  const points = [];
+  for(let i=0;i<=latLines;i++){
+    const lat = (Math.PI * i/latLines) - Math.PI/2;
+    for(let j=0;j<=lonLines*2;j++){
+      const lon = (Math.PI * j/lonLines);
+      points.push({lat, lon, base:true});
+    }
+  }
+
+  const pins = options.pins || [];
+
+  function project(lat, lon, rot){
+    const x = Math.cos(lat) * Math.sin(lon + rot);
+    const y = Math.sin(lat);
+    const z = Math.cos(lat) * Math.cos(lon + rot);
+    return {
+      x: cx + x * radius,
+      y: cy - y * radius,
+      z: z,
+      visible: z > -0.15
+    };
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,size,size);
+
+    ctx.strokeStyle = 'rgba(79,189,181,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI*2);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(79,189,181,0.55)';
+    points.forEach(p => {
+      const proj = project(p.lat, p.lon, angle);
+      if(proj.visible){
+        const s = 0.6 + proj.z * 0.9;
+        ctx.beginPath();
+        ctx.arc(proj.x, proj.y, Math.max(0.4, s), 0, Math.PI*2);
+        ctx.fill();
+      }
+    });
+
+    pins.forEach(pin => {
+      const proj = project(pin.lat, pin.lon, angle);
+      if(proj.visible){
+        const s = 2 + proj.z * 2.4;
+        ctx.beginPath();
+        ctx.fillStyle = '#BE8A52';
+        ctx.arc(proj.x, proj.y, s, 0, Math.PI*2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(190,138,82,0.4)';
+        ctx.lineWidth = 1;
+        ctx.arc(proj.x, proj.y, s + 3 + Math.sin(Date.now()/500 + pin.lon)*1.5, 0, Math.PI*2);
+        ctx.stroke();
+      }
+    });
+
+    angle += 0.0032;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+initGlobe('globe', {
+  pins: [
+    {lat: 1.36, lon: 0.2},
+    {lat: -0.42, lon: -1.9},
+    {lat: 0.51, lon: 1.6},
+    {lat: -0.15, lon: -0.6}
+  ]
+});
+initGlobe('globe2', {
+  pins: [
+    {lat: 1.36, lon: 0.2},
+    {lat: -0.42, lon: -1.9},
+    {lat: 0.51, lon: 1.6},
+    {lat: -0.15, lon: -0.6}
+  ]
+});
+
+const tickerItems = [
+  '<span>LAT <b>78.2°N</b> SVALBARD</span>',
+  '<span>TEMP <b>-14°C</b> SUSTAINED</span>',
+  '<span>LAT <b>23.9°S</b> ATACAMA</span>',
+  '<span>TEMP <b>38°C</b> PEAK</span>',
+  '<span>ALT <b>5364M</b> EVEREST BC</span>',
+  '<span>DROP TEST <b>2.1M</b> PASSED</span>',
+  '<span>VACUUM SEAL <b>0.0004 TORR</b></span>'
+];
+const track = document.getElementById('ticker');
+track.innerHTML = (tickerItems.concat(tickerItems)).join('<span style="color:var(--copper-dim);">/</span>');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
+}, {threshold:0.15});
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+const coordEl = document.getElementById('live-coord');
+const coords = ['78.2229° N, 15.6267° E','23.8859° S, 68.1755° W','27.9881° N, 86.9250° E','19.0760° N, 72.8777° E'];
+let ci = 3;
+setInterval(() => {
+  ci = (ci+1) % coords.length;
+  coordEl.textContent = coords[ci];
+}, 4000);
+</script>
+
+</body>
+</html>
